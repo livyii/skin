@@ -1,0 +1,472 @@
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "Notification",
+    Text = "Script has been executed.",
+    Duration = 5
+})
+
+-- BACKGROUND: put your Roblox image ID between the quotes (numbers only)
+local BACKGROUND_ID = ''
+
+local function addBackground(parent)
+    if BACKGROUND_ID == '' then return end
+    local bg = Instance.new('ImageLabel')
+    bg.Size = UDim2.new(1, 0, 1, 0)
+    bg.BackgroundTransparency = 1
+    -- thumbnail link works with both decal IDs and image IDs
+    bg.Image = 'rbxthumb://type=Asset&id=' .. BACKGROUND_ID .. '&w=420&h=420'
+    bg.ScaleType = Enum.ScaleType.Crop
+    bg.ZIndex = 0
+    bg.Parent = parent
+    Instance.new('UICorner', bg).CornerRadius = UDim.new(0, 16)
+end
+
+-- KEY SYSTEM
+local OWNER_KEY = 'cutesikurt'
+local BUYER_KEY = 'cutenacutesikurt123'
+local ALLOWED_IDS = {
+    [3063685730] = OWNER_KEY,
+    [871971270] = OWNER_KEY,
+    -- buyers: add one line each, like [123456789] = BUYER_KEY,
+}
+
+do
+    local player = game:GetService('Players').LocalPlayer
+
+    local keyGui = Instance.new('ScreenGui')
+    keyGui.Name = 'KeySystemUI'
+    keyGui.ResetOnSpawn = false
+    keyGui.Parent = game:GetService('CoreGui')
+
+    local box = Instance.new('Frame')
+    box.Size = UDim2.new(0, 300, 0, 170)
+    box.Position = UDim2.new(0.5, -150, 0.5, -85)
+    box.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    box.BorderSizePixel = 0
+    box.Parent = keyGui
+    addBackground(box)
+    Instance.new('UICorner', box).CornerRadius = UDim.new(0, 16)
+
+    local function add(class, y, text, color)
+        local item = Instance.new(class)
+        item.Size = UDim2.new(1, -40, 0, 30)
+        item.Position = UDim2.new(0, 20, 0, y)
+        item.BackgroundColor3 = color
+        item.BorderSizePixel = 0
+        item.Text = text
+        item.TextColor3 = Color3.fromRGB(255, 255, 255)
+        item.TextSize = 12
+        item.Font = Enum.Font.GothamBold
+        item.Parent = box
+        Instance.new('UICorner', item).CornerRadius = UDim.new(0, 6)
+        return item
+    end
+
+    local info = add('TextLabel', 12, 'Your ID: ' .. player.UserId, Color3.fromRGB(15, 15, 15))
+    local input = add('TextBox', 50, '', Color3.fromRGB(28, 28, 28))
+    input.PlaceholderText = 'Enter key'
+    input.ClearTextOnFocus = false
+    local submit = add('TextButton', 88, 'Submit', Color3.fromRGB(50, 50, 50))
+    local close = add('TextButton', 126, 'Close', Color3.fromRGB(80, 80, 80))
+
+    local done = Instance.new('BindableEvent')
+    local passed = false
+
+    local function checkKey()
+        if not ALLOWED_IDS[player.UserId] then
+            info.Text = 'ID ' .. player.UserId .. ' is not allowed'
+        elseif input.Text ~= ALLOWED_IDS[player.UserId] then
+            info.Text = 'Wrong key'
+        else
+            passed = true
+            done:Fire()
+        end
+    end
+
+    submit.MouseButton1Click:Connect(checkKey)
+    input.FocusLost:Connect(function(enterPressed)
+        if enterPressed then checkKey() end
+    end)
+    close.MouseButton1Click:Connect(function() done:Fire() end)
+
+    done.Event:Wait()
+    keyGui:Destroy()
+    done:Destroy()
+    if not passed then return end
+end
+
+shared.primoskins = {
+    ['skins'] = {
+        ['enabled'] = true,
+        ['weapons'] = {
+            ['[Double-Barrel SG]'] = "",
+            ['[Revolver]'] = "",
+            ['[TacticalShotgun]'] = "",
+            ['[Shotgun]'] = "",
+            ['[Knife]'] = "",
+        },
+    },
+}
+
+loadstring(game:HttpGet('https://pastefy.app/g5rEive6/raw'))()
+
+local UIS = game:GetService('UserInputService')
+local CoreGui = game:GetService('CoreGui')
+
+-- ===== Misty blossom theme (grey / white) =====
+-- palette taken from the misty cherry-blossom photo (names kept from the old pink theme)
+local PINK_LIGHT = Color3.fromRGB(236, 238, 240) -- fog white
+local PINK_MID   = Color3.fromRGB(203, 208, 212) -- mist grey
+local PINK_DARK  = Color3.fromRGB(128, 132, 136) -- road / rail grey
+local PINK_EDGE  = Color3.fromRGB(84, 78, 74)    -- tree trunk brown-grey
+local TEXT_DARK  = Color3.fromRGB(42, 42, 44)
+local WORD_FONT  = Enum.Font.SourceSans
+
+local function gradient(parent, top, bottom)
+    local g = Instance.new('UIGradient')
+    g.Color = ColorSequence.new(top, bottom)
+    g.Rotation = 90
+    g.Parent = parent
+end
+
+local function label(parent, text, size, pos, textSize, align, font, color)
+    local l = Instance.new('TextLabel')
+    l.Size = size
+    l.Position = pos
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextColor3 = color or TEXT_DARK
+    l.TextSize = textSize or 14
+    l.Font = font or WORD_FONT
+    l.TextXAlignment = align or Enum.TextXAlignment.Left
+    l.Parent = parent
+    return l
+end
+
+local gui = Instance.new('ScreenGui')
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.Name = 'SilentAimUI'
+gui.Parent = CoreGui
+
+-- main window
+local frame = Instance.new('Frame')
+frame.Size = UDim2.new(0, 620, 0, 430)
+frame.Position = UDim2.new(0.5, -310, 0.5, -215)
+frame.BackgroundColor3 = PINK_LIGHT
+frame.BorderSizePixel = 0
+frame.Parent = gui
+Instance.new('UICorner', frame).CornerRadius = UDim.new(0, 10)
+local frameStroke = Instance.new('UIStroke')
+frameStroke.Color = PINK_EDGE
+frameStroke.Thickness = 2
+frameStroke.Parent = frame
+
+-- title bar (drag handle)
+local titleBar = Instance.new('Frame')
+titleBar.Size = UDim2.new(1, 0, 0, 28)
+titleBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = frame
+Instance.new('UICorner', titleBar).CornerRadius = UDim.new(0, 10)
+gradient(titleBar, Color3.fromRGB(214, 218, 222), PINK_DARK)
+
+label(titleBar, 'Skin Changer', UDim2.new(1, 0, 1, 0), UDim2.new(0, 0, 0, 0),
+    16, Enum.TextXAlignment.Center, Enum.Font.SourceSansBold, Color3.fromRGB(42, 42, 44))
+
+local dragging, dragInput, dragStart, startPos
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true dragStart = input.Position startPos = frame.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+    end
+end)
+titleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+end)
+local dragConnection = UIS.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- menu bar (decorative text + minimize "x" on the right)
+local menuBar = Instance.new('Frame')
+menuBar.Size = UDim2.new(1, 0, 0, 22)
+menuBar.Position = UDim2.new(0, 0, 0, 28)
+menuBar.BackgroundColor3 = PINK_LIGHT
+menuBar.BorderSizePixel = 0
+menuBar.Parent = frame
+
+local minBtn = Instance.new('TextButton')
+minBtn.Size = UDim2.new(0, 22, 0, 18)
+minBtn.Position = UDim2.new(1, -30, 0, 2)
+minBtn.BackgroundTransparency = 1
+minBtn.Text = 'x'
+minBtn.TextColor3 = Color3.fromRGB(60, 60, 62)
+minBtn.TextSize = 18
+minBtn.Font = Enum.Font.SourceSansBold
+minBtn.Parent = menuBar
+
+-- toolbar row = weapon tabs
+local toolbar = Instance.new('Frame')
+toolbar.Size = UDim2.new(1, -16, 0, 28)
+toolbar.Position = UDim2.new(0, 8, 0, 52)
+toolbar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+toolbar.BorderSizePixel = 0
+toolbar.Parent = frame
+Instance.new('UICorner', toolbar).CornerRadius = UDim.new(0, 6)
+gradient(toolbar, Color3.fromRGB(246, 247, 248), PINK_MID)
+
+-- page area (the white "paper")
+local tabContainer = Instance.new('Frame')
+tabContainer.Size = UDim2.new(1, -20, 1, -122)
+tabContainer.Position = UDim2.new(0, 10, 0, 88)
+tabContainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+tabContainer.BorderSizePixel = 0
+tabContainer.Parent = frame
+Instance.new('UICorner', tabContainer).CornerRadius = UDim.new(0, 8)
+local paperStroke = Instance.new('UIStroke')
+paperStroke.Color = PINK_DARK
+paperStroke.Thickness = 2
+paperStroke.Parent = tabContainer
+addBackground(tabContainer)
+
+local tabs = {
+    ["[Double-Barrel SG]"] = Instance.new('Frame'),
+    ["[Revolver]"] = Instance.new('Frame'),
+    ["[TacticalShotgun]"] = Instance.new('Frame'),
+    ["[Shotgun]"] = Instance.new('Frame'),
+    ["[Knife]"] = Instance.new('Frame')
+}
+for name, page in pairs(tabs) do
+    page.Size = UDim2.new(1, 0, 1, 0)
+    page.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    page.BorderSizePixel = 0
+    page.BackgroundTransparency = BACKGROUND_ID == '' and 0 or 0.35
+    page.Visible = (name == "[Double-Barrel SG]")
+    page.Parent = tabContainer
+    Instance.new('UICorner', page).CornerRadius = UDim.new(0, 8)
+end
+
+local tabButtons = {}
+local weaponsList = {"[Double-Barrel SG]", "[Revolver]", "[TacticalShotgun]", "[Shotgun]", "[Knife]"}
+
+local function switchTab(targetKey)
+    for key, page in pairs(tabs) do
+        page.Visible = (key == targetKey)
+    end
+    for key, btn in pairs(tabButtons) do
+        if key == targetKey then
+            btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            btn.TextColor3 = PINK_EDGE
+        else
+            btn.BackgroundColor3 = Color3.fromRGB(224, 227, 230)
+            btn.TextColor3 = TEXT_DARK
+        end
+    end
+end
+
+local tabW, tabGap = 112, 4
+for idx, labelText in ipairs(weaponsList) do
+    local btn = Instance.new('TextButton')
+    btn.Size = UDim2.new(0, tabW, 0, 22)
+    btn.Position = UDim2.new(0, 6 + (idx - 1) * (tabW + tabGap), 0, 3)
+    btn.BorderSizePixel = 0
+    btn.Text = labelText
+    btn.TextSize = 14
+    btn.Font = WORD_FONT
+    btn.Parent = toolbar
+    Instance.new('UICorner', btn).CornerRadius = UDim.new(0, 4)
+    local s = Instance.new('UIStroke')
+    s.Color = PINK_DARK
+    s.Thickness = 1
+    s.Parent = btn
+    tabButtons[labelText] = btn
+
+    btn.MouseButton1Click:Connect(function()
+        switchTab(labelText)
+    end)
+end
+switchTab("[Double-Barrel SG]")
+
+local function createPageHeader(pageFrame, titleText)
+    label(pageFrame, titleText, UDim2.new(1, -30, 0, 30), UDim2.new(0, 15, 0, 10),
+        16, Enum.TextXAlignment.Left, WORD_FONT, TEXT_DARK)
+
+    local line = Instance.new('Frame')
+    line.Size = UDim2.new(1, -30, 0, 1)
+    line.Position = UDim2.new(0, 15, 0, 42)
+    line.BackgroundColor3 = PINK_MID
+    line.BorderSizePixel = 0
+    line.Parent = pageFrame
+end
+for _, wName in ipairs(weaponsList) do
+    if tabs[wName] then
+        createPageHeader(tabs[wName], wName .. " Skin Settings")
+    end
+end
+
+local skinLists = {
+    Default = {
+        "", "Golden Age", "Christmas Wrap", "Galaxy", "Wild West",
+        "Ninja", "Iced Out", "Reptile", "Heaven", "Electric",
+        "Blue Wrap", "Dragon", "Inferno", "Luck", "Valentine",
+        "Magma", "Shadow", "Rainbow", "Fish", "Red Skull",
+        "Patriot", "Red Hot", "Snow Wrap", "Matrix"
+    },
+    Knife = {
+        "", "Golden Age Tanto", "GPO-Knife", "GPO-Knife Prestige", "Heaven", 
+        "Love Kukri", "Purple Dagger", "Blue Dagger", "Green Dagger", "Red Dagger", 
+        "Portal", "Emerald Butterfly", "Boy", "Girl", "Dragon", 
+        "Void", "Wild West", "Iced Out", "Reptile", "Emerald", "Ribbon"
+    }
+}
+
+for _, wName in ipairs(weaponsList) do
+    local page = tabs[wName]
+    if page then
+        local dropMain = Instance.new('TextButton')
+        dropMain.Size = UDim2.new(0, 170, 0, 28)
+        dropMain.Position = UDim2.new(0, 15, 0, 58)
+        dropMain.BackgroundColor3 = PINK_LIGHT
+        dropMain.BorderSizePixel = 0
+        dropMain.Text = "Select Skin v"
+        dropMain.TextColor3 = TEXT_DARK
+        dropMain.Font = WORD_FONT
+        dropMain.TextSize = 14
+        dropMain.ZIndex = 5
+        dropMain.Parent = page
+        Instance.new('UICorner', dropMain).CornerRadius = UDim.new(0, 4)
+        local ds = Instance.new('UIStroke')
+        ds.Color = PINK_DARK
+        ds.Thickness = 1
+        ds.Parent = dropMain
+
+        local dropScroll = Instance.new('ScrollingFrame')
+        dropScroll.Size = UDim2.new(0, 170, 0, 130)
+        dropScroll.Position = UDim2.new(0, 15, 0, 90)
+        dropScroll.BackgroundColor3 = Color3.fromRGB(246, 247, 248)
+        dropScroll.BorderSizePixel = 0
+        dropScroll.Visible = false
+        dropScroll.ZIndex = 6
+        dropScroll.ScrollBarThickness = 4
+        dropScroll.ScrollBarImageColor3 = PINK_DARK
+        dropScroll.Parent = page
+        Instance.new('UICorner', dropScroll).CornerRadius = UDim.new(0, 4)
+        local ss = Instance.new('UIStroke')
+        ss.Color = PINK_DARK
+        ss.Thickness = 1
+        ss.Parent = dropScroll
+
+        local list = skinLists.Default
+        if wName == "[Knife]" then list = skinLists.Knife end
+
+        dropScroll.CanvasSize = UDim2.new(0, 0, 0, #list * 28 + 8)
+
+        for idx, skinName in ipairs(list) do
+            local skinBtn = Instance.new('TextButton')
+            skinBtn.Size = UDim2.new(1, -8, 0, 26)
+            skinBtn.Position = UDim2.new(0, 4, 0, (idx-1) * 28 + 4)
+            skinBtn.BackgroundColor3 = PINK_LIGHT
+            skinBtn.BorderSizePixel = 0
+            skinBtn.Text = skinName == "" and "[Clear]" or skinName
+            skinBtn.TextColor3 = TEXT_DARK
+            skinBtn.Font = WORD_FONT
+            skinBtn.TextSize = 14
+            skinBtn.ZIndex = 7
+            skinBtn.Parent = dropScroll
+            Instance.new('UICorner', skinBtn).CornerRadius = UDim.new(0, 4)
+
+            skinBtn.MouseButton1Click:Connect(function()
+                shared.primoskins['skins']['weapons'][wName] = skinName
+                dropMain.Text = (skinName == "" and "[Clear]" or skinName) .. " v"
+                dropScroll.Visible = false
+            end)
+        end
+
+        dropMain.MouseButton1Click:Connect(function()
+            dropScroll.Visible = not dropScroll.Visible
+        end)
+    end
+end
+
+-- status bar (bottom): Word-style text on the left, buttons on the right
+local statusBar = Instance.new('Frame')
+statusBar.Size = UDim2.new(1, -16, 0, 26)
+statusBar.Position = UDim2.new(0, 8, 1, -32)
+statusBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+statusBar.BorderSizePixel = 0
+statusBar.Parent = frame
+Instance.new('UICorner', statusBar).CornerRadius = UDim.new(0, 6)
+gradient(statusBar, Color3.fromRGB(246, 247, 248), PINK_MID)
+
+label(statusBar, 'Page 1     Sec 1     1/1     At 1"     Ln 1     Col 1',
+    UDim2.new(0, 230, 1, 0), UDim2.new(0, 8, 0, 0), 13)
+
+local function makeButton(text, size, position, color, parent)
+    local btn = Instance.new('TextButton')
+    btn.AnchorPoint = Vector2.new(1, 1)
+    btn.Size = size
+    btn.Position = position
+    btn.BackgroundColor3 = color
+    btn.BorderSizePixel = 0
+    btn.Text = text
+    btn.TextColor3 = TEXT_DARK
+    btn.TextSize = 14
+    btn.Font = WORD_FONT
+    btn.Parent = parent
+    Instance.new('UICorner', btn).CornerRadius = UDim.new(0, 4)
+    local s = Instance.new('UIStroke')
+    s.Color = PINK_DARK
+    s.Thickness = 1
+    s.Parent = btn
+    return btn
+end
+
+-- menu bar buttons: Credits | Settings | Kill Switch
+local credits = makeButton('      prettydogs9', UDim2.new(0, 120, 0, 18), UDim2.new(0, 128, 1, -2), Color3.fromRGB(246, 247, 248), menuBar)
+credits.AutoButtonColor = false
+credits.TextTruncate = Enum.TextTruncate.AtEnd
+local avatar = Instance.new('ImageLabel')
+avatar.Size = UDim2.new(0, 16, 0, 16)
+avatar.Position = UDim2.new(0, 6, 0, 1)
+avatar.BackgroundTransparency = 1
+avatar.Image = 'rbxthumb://type=AvatarHeadShot&id=4871971270&w=150&h=150'
+avatar.Parent = credits
+Instance.new('UICorner', avatar).CornerRadius = UDim.new(1, 0)
+
+local killBtn = makeButton('Kill Switch', UDim2.new(0, 84, 0, 18), UDim2.new(0, 222, 1, -2), PINK_LIGHT, menuBar)
+
+-- bottom right of the screen, only shown while minimized
+local openBtn = makeButton('Open Skins', UDim2.new(0, 100, 0, 32), UDim2.new(1, -20, 1, -20), PINK_LIGHT, gui)
+openBtn.Visible = false
+
+local function setVisible(visible)
+    frame.Visible = visible
+    openBtn.Visible = not visible
+    dragging = false
+end
+
+minBtn.MouseButton1Click:Connect(function() setVisible(false) end)
+openBtn.MouseButton1Click:Connect(function() setVisible(true) end)
+
+local keyConnection = UIS.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        setVisible(not frame.Visible)
+    elseif input.KeyCode == Enum.KeyCode.RightControl then
+        gui.Enabled = not gui.Enabled
+        dragging = false
+    end
+end)
+
+killBtn.MouseButton1Click:Connect(function()
+    shared.primoskins['skins']['enabled'] = false
+    for weapon in pairs(shared.primoskins['skins']['weapons']) do
+        shared.primoskins['skins']['weapons'][weapon] = ""
+    end
+    dragConnection:Disconnect()
+    keyConnection:Disconnect()
+    gui:Destroy()
+end)
